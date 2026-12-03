@@ -1,0 +1,57 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01//EN" "http://www.w3.org/TR/html4/strict.dtd">
+<html><head><meta content="text/html; charset=ISO-8859-1" http-equiv="content-type"><title>Assignment 5</title></head><body>
+<h3>Assignment 5</h3>
+Download and open assignment05.zip. This is NOT in a java package to make it easier to run from the command line.<br>
+In one Terminal Window, Command Window, or Xterm run (you can use any high number for the port, here we use 6000)<br>
+java Driver 6000<br>
+then is a second Terminal Window, Command Window, or Xterm run<br>
+java DisplayClient localhost 6000<br>
+<br>
+Driver creates WeatherData and a server. The server spawns a Thread to communicate with the DisplayClient.<br>
+The WeatherData is updating its values every 3 seconds using a Timer and TimerTask.<br>
+<br>
+The ServerThread sends the the weather values to the DisplayClient as a
+serialized array. The call outObjects.reset(); is important to make
+Java reserialize the updated array rather than using the cached
+serialized array.<br>
+<br>
+The loop in the ServerThread needs to be stopped until the WeatherData
+creates new array values, so there is synchonization through
+await/signal between the Server and the ServerThread. The Server holds
+a ReentrantLock and Condition pair for each ServerThread it creates (we
+are going to have 3 clients).<br>
+<h3>Assignment Part 1</h3>
+Look at the code in the observers: CurrentConditionsDisplay.java, ForecastDisplay.java, and StatisticsDisplay.java provided.<br>
+Make 3 copies of DisplayClient, and call them
+CurrentConditionsDisplayClient.java, ForecastDisplayClient.java, and
+StatisticsDisplayClient.java.<br>
+Modify the main methods of the 3 new classes so they display what the
+observers do in the textbook's code. NOTE that the variables that are
+fields on the observers can be local variables in the main method of
+your Clients.<br>
+<br>
+Test your code in FOUR terminal windows.<br>
+Window 1 run java Driver 6000<br>
+Window 2 run java CurrentConditionsDisplayClient localhost 6000<br>
+Window 3 run java ForecastDisplayClient localhost 6000<br>
+Window 4 run java StatisticsDisplayClient localhost 6000<br>
+<br>
+<h3>Assignment Part 2</h3>
+Review the Server/Client communication in the gumbalsockets code. In
+GumballMachineServer and GumballMonitorClient, you see how they can
+communicate throug the socket using text (BufferedReader and
+PrintWriter) and binary data (DataInputStream and DataOutputStream).<br>
+Modify the code of Part1 so that when the client is connect to a
+ServerThread it first identifies itself with a text message: "0" for
+CurrentConditions, "1" Forecast, and "2" for Statistical. After that
+the loop of the ServerThread only sends the relevant data using
+writeFloat. <br>
+For client type "1", it sends temperature and humidity.<br>
+For client type "2", it sends pressure.<br>
+For client type "3", it sends temperature.<br>
+<br>
+Do the same testing as for Assignment Part 1.<br>
+<br>
+
+
+</body></html>
