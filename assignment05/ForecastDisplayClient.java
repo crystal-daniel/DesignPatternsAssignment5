@@ -1,5 +1,7 @@
+import java.io.DataInputStream;
+import java.io.EOFException;
 import java.io.IOException;
-import java.io.ObjectInputStream;
+import java.io.PrintWriter;
 import java.net.Socket;
 import java.net.UnknownHostException;
 
@@ -17,12 +19,14 @@ public class ForecastDisplayClient {
 		int portNumber = Integer.parseInt(args[1]);
 		String location = args[0];
 		try (	var socket = new Socket(location, portNumber);
-				var inObj = new ObjectInputStream(socket.getInputStream())) {
-			float[] values;
-			while((values = (float[])inObj.readObject()) != null) {
-				// update
+				var out = new PrintWriter(socket.getOutputStream(), true);
+				var in = new DataInputStream(socket.getInputStream())) {
+			// identify as a Forecast client
+			out.println("1");
+			while(true) {
+				// update: the server sends pressure
 				lastPressure = currentPressure;
-				currentPressure = values[WeatherData.PRESSURE];
+				currentPressure = in.readFloat();
 				// display
 				System.out.print("Forecast: ");
 				if (currentPressure > lastPressure) {
@@ -35,9 +39,9 @@ public class ForecastDisplayClient {
 			}
 		} catch (UnknownHostException e) {
 			e.printStackTrace();
+		} catch (EOFException e) {
+			System.out.println("Server closed the connection");
 		} catch (IOException e) {
-			e.printStackTrace();
-		} catch (ClassNotFoundException e) {
 			e.printStackTrace();
 		}
 	}
